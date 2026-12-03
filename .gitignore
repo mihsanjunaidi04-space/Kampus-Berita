@@ -1,0 +1,37 @@
+# Django
+*.log
+*.pot
+*.pyc
+__pycache__/
+db.sqlite3
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Virtual environment
+venv/
+.venv/
+env/
+ENV/
+
+# Media: abaikan semua, kecuali gambar demo
+media/*
+!media/news/
+media/news/*
+!media/news/seminar-teknologi.jpg
+!media/news/prestasi-mahasiswa.jpg
+!media/news/beasiswa-luar.jpg
+!media/news/festival-budaya.jpg
+!media/news/workshop-wirausaha.jpg
+
+# Static generated files
+staticfiles/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store

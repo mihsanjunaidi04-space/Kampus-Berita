@@ -1,0 +1,117 @@
+{% extends 'data_kampus/base.html' %}
+
+{% block title %}Daftar Berita{% endblock %}
+
+{% block content %}
+<section class="news-list-section">
+    <div class="container">
+        <!-- Header with Search -->
+        <div class="news-list-header">
+            <div>
+                <h2 class="fw-bold text-dark mb-1">
+                    <i class="fas fa-newspaper text-primary me-2"></i>Daftar Berita
+                </h2>
+                <p class="text-muted mb-0">
+                    {% if query %}
+                    Hasil pencarian untuk "<span class="text-dark fw-semibold">{{ query }}</span>"
+                    {% else %}
+                    Seluruh berita yang telah dipublikasikan
+                    {% endif %}
+                </p>
+            </div>
+            <div class="news-list-stats">
+                <span><i class="fas fa-hashtag me-1 text-primary"></i>{{ total_results }} Berita Ditemukan</span>
+            </div>
+            <form method="GET" action="{% url 'data_kampus:news_list' %}" class="search-form">
+                <div class="search-input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" placeholder="Cari berita berdasarkan judul atau isi..." value="{{ query }}">
+                </div>
+            </form>
+        </div>
+
+        {% if page_obj %}
+        <div class="news-list-grid">
+            {% for news in page_obj %}
+            <div class="news-card">
+                <div class="card-image-wrapper">
+                    {% if news.images %}
+                    <img src="{{ news.images.url }}" alt="{{ news.judul }}">
+                    {% else %}
+                    <div class="hero-image-placeholder">
+                        <i class="fas fa-image fa-2x text-gray-400"></i>
+                    </div>
+                    {% endif %}
+                    <span class="card-category-badge">
+                        <i class="fas fa-tag me-1"></i>
+                        {{ news.judul|slice:":15" }}
+                    </span>
+                </div>
+                <div class="card-body">
+                    <div class="card-meta">
+                        <span class="card-date"><i class="far fa-calendar me-1"></i>{{ news.tanggal_upload|date:"d M Y" }}</span>
+                        <span class="card-reading-time"><i class="far fa-clock me-1"></i>{{ news.reading_time }} menit</span>
+                    </div>
+                    <h3 class="card-title">{{ news.judul }}</h3>
+                    <p class="card-excerpt">{{ news.keterangan|truncatechars:200 }}</p>
+                    <div class="card-footer">
+                        <a href="{% url 'data_kampus:news_detail' slug=news.slug %}" class="btn-read-more">
+                            Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'data_kampus:home' %}" class="btn-back">
+                            Kembali <i class="fas fa-arrow-left"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+            <div class="pagination-info">
+                Halaman <strong>{{ page_obj.number }}</strong> dari <strong>{{ page_obj.paginator.num_pages }}</strong>
+            </div>
+            <div class="pagination-links">
+                {% if page_obj.has_previous %}
+                <a class="pagination-link" href="?page=1{% if query %}&q={{ query }}{% endif %}">
+                    <i class="fas fa-backward"></i>
+                </a>
+                <a class="pagination-link" href="?page={{ page_obj.previous_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                    Sebelumnya
+                </a>
+                {% endif %}
+
+                <span class="pagination-link disabled">
+                    {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}
+                </span>
+
+                {% if page_obj.has_next %}
+                <a class="pagination-link" href="?page={{ page_obj.next_page_number }}{% if query %}&q={{ query }}{% endif %}">
+                    Selanjutnya
+                </a>
+                <a class="pagination-link" href="?page={{ page_obj.paginator.num_pages }}{% if query %}&q={{ query }}{% endif %}">
+                    <i class="fas fa-forward"></i>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-search"></i></div>
+            <h3>Tidak Ditemukan</h3>
+            {% if query %}
+            <p>Tidak ada berita yang cocok dengan pencarian "<span class="text-dark fw-semibold">{{ query }}</span>".</p>
+            {% else %}
+            <p>Belum ada berita yang tersedia.</p>
+            {% endif %}
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'custom_admin:news_add' %}" class="btn-primary">Tambah Berita</a>
+            {% else %}
+            <a href="{% url 'data_kampus:home' %}" class="btn-outline-primary">Kembali ke Beranda</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

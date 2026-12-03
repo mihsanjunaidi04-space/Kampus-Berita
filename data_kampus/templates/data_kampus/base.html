@@ -1,0 +1,131 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Berita Kampus{% endblock %} | Kampus News</title>
+    <meta name="description" content="Portal berita kampus terbaru tentang kegiatan, prestasi, dan perkembangan akademik.">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="{% static 'data_kampus/style.css' %}" rel="stylesheet">
+</head>
+<body>
+    <div class="reading-progress"></div>
+
+    <nav class="navbar" id="mainNavbar">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'data_kampus:home' %}">
+                <span class="brand-icon">K</span>
+                <span>Kampus News</span>
+            </a>
+
+            <!-- Search Form (inline, always visible) -->
+            <form action="{% url 'data_kampus:news_list' %}" method="GET" class="d-flex align-items-center">
+                <div class="search-input-group">
+                    <i class="fas fa-search"></i>
+                    <input type="text" name="q" placeholder="Cari berita..." class="search-input">
+                </div>
+            </form>
+
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'custom_admin:dashboard' %}" class="btn-primary ms-3" style="padding: 0.5rem 1rem; font-size: 0.875rem;">
+                <i class="fas fa-user-shield me-1"></i>Admin
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+
+    {% block content %}{% endblock %}
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <div class="footer-main">
+            <div class="footer-brand">
+                <div class="footer-logo">
+                    <span class="brand-icon me-2" style="width:36px;height:36px;font-size:1.25rem;">K</span>
+                    <span class="brand-text">Kampus News</span>
+                </div>
+                <p class="footer-desc">
+                    Portal informasi terpercaya tentang kegiatan, prestasi, dan perkembangan akademik kampus untuk komunitas mahasiswa, dosen, dan karyawan.
+                </p>
+                <div class="footer-social">
+                    <a href="#" class="social-link" aria-label="Facebook"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                    <a href="#" class="social-link" aria-label="YouTube"><i class="fab fa-youtube"></i></a>
+                    <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                </div>
+            </div>
+
+            <div class="footer-links-col">
+                <h4 class="footer-title">Navigasi</h4>
+                <ul class="footer-link-list">
+                    <li><a href="{% url 'data_kampus:home' %}">Beranda</a></li>
+                    <li><a href="{% url 'data_kampus:news_list' %}">Semua Berita</a></li>
+                    {% if user.is_authenticated and user.is_staff %}
+                    <li><a href="{% url 'custom_admin:dashboard' %}">Dashboard Admin</a></li>
+                    <li><a href="/admin/">Django Admin</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+
+            <div class="footer-links-col">
+                <h4 class="footer-title">Sumber Daya</h4>
+                <ul class="footer-link-list">
+                    <li><a href="#">Tentang Kami</a></li>
+                    <li><a href="#">Kontak Redaksi</a></li>
+                    <li><a href="#">Kebijakan Privasi</a></li>
+                    <li><a href="#">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="#">Peta Situs</a></li>
+                </ul>
+            </div>
+
+            <div class="footer-contact">
+                <h4 class="footer-title">Kontak</h4>
+                <ul class="footer-contact-list">
+                    <li><i class="fas fa-envelope me-2"></i> kampusnews@kampus.ac.id</li>
+                    <li><i class="fas fa-phone me-2"></i> +62 800-1-221</li>
+                    <li><i class="fas fa-map-marker-alt me-2"></i> Gedung Rektorat, Kampus Utama</li>
+                    <li><i class="fas fa-clock me-2"></i> Senin - Jumat, 08.00 - 16.00 WIB</li>
+                </ul>
+            </div>
+
+            <div class="footer-newsletter">
+                <h4 class="footer-title">Berlangganan</h4>
+                <p class="footer-newsletter-desc">Dapatkan notifikasi berita kampus terbaru langsung ke email Anda.</p>
+                <form class="footer-newsletter-form">
+                    <input type="email" name="email" placeholder="Masukkan email Anda" required>
+                    <button type="submit" class="btn btn-primary btn-subscribe">Langganan</button>
+                </form>
+                <p class="footer-newsletter-note">Tidak akan ada spam. Anda dapat berhenti berlangganan kapan saja.</p>
+            </div>
+        </div>
+
+        <div class="footer-bottom">
+            <div class="footer-bottom-left">
+                <p class="footer-copyright">&copy; 2026 <strong>Kampus News</strong>. Hak Cipta Dilindungi.</p>
+            </div>
+            <div class="footer-bottom-right">
+                <ul class="footer-legal">
+                    <li><a href="#">Kebijakan Privasi</a></li>
+                    <li><a href="#">Syarat &amp; Ketentuan</a></li>
+                    <li><a href="#">Peta Situs</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+
+    <!-- Back to Top -->
+    <button class="back-to-top" id="backToTop" aria-label="Kembali ke atas">
+        <i class="fas fa-arrow-up"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{% static 'data_kampus/js/main.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

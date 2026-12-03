@@ -1,0 +1,196 @@
+{% extends 'data_kampus/admin/admin_base.html' %}
+
+{% block title %}Dashboard | Kampus News Admin{% endblock %}
+{% block header_title %}Dashboard Admin{% endblock %}
+
+{% block content %}
+<!-- Welcome Header -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="admin-welcome-card">
+            <div class="admin-welcome-content">
+                <div>
+                    <h2 class="fw-bold text-dark mb-1">Selamat Datang, <span class="text-primary">{{ user.get_full_name|default:user.username }}</span></h2>
+                    <p class="text-muted mb-0">Ini adalah pusat pengelolaan konten berita kampus Anda. Kelola seluruh artikel dari satu tempat terpadu.</p>
+                </div>
+                <div class="admin-welcome-stats">
+                    <span class="admin-stat-pill"><i class="fas fa-newspaper me-1"></i>{{ total_news }} Artikel</span>
+                    <span class="admin-stat-pill admin-stat-pill-active"><i class="fas fa-chart-line me-1"></i>Sistem Aktif</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistik Cards -->
+<div class="stats-grid">
+    <div class="admin-stat-card admin-stat-primary">
+        <div class="admin-stat-icon-wrap">
+            <i class="fas fa-newspaper"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-number">{{ total_news }}</div>
+            <div class="admin-stat-label">Total Artikel</div>
+            <div class="admin-stat-trend"><i class="fas fa-arrow-up text-success"></i> +12% bulan ini</div>
+        </div>
+    </div>
+    <div class="admin-stat-card admin-stat-success">
+        <div class="admin-stat-icon-wrap">
+            <i class="fas fa-image"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-number">{{ news_with_image }}</div>
+            <div class="admin-stat-label">Dengan Gambar</div>
+            <div class="admin-stat-trend"><i class="fas fa-arrow-up text-success"></i> Semua terverifikasi</div>
+        </div>
+    </div>
+    <div class="admin-stat-card admin-stat-warning">
+        <div class="admin-stat-icon-wrap">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-number">{{ latest_news|length }}</div>
+            <div class="admin-stat-label">7 Hari Terakhir</div>
+            <div class="admin-stat-trend"><i class="fas fa-arrow-up text-success"></i> Aktif diperbarui</div>
+        </div>
+    </div>
+    <div class="admin-stat-card admin-stat-info">
+        <div class="admin-stat-icon-wrap">
+            <i class="fas fa-user-shield"></i>
+        </div>
+        <div class="admin-stat-content">
+            <div class="admin-stat-number">{{ user.username }}</div>
+            <div class="admin-stat-label">Admin Login</div>
+            <div class="admin-stat-trend"><i class="fas fa-check text-success"></i> Terautentikasi</div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <!-- Berita Terbaru -->
+    <div class="col-lg-8">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h2><i class="fas fa-list-ul text-primary me-1"></i>Artikel Terbaru</h2>
+                    <a href="{% url 'custom_admin:news_list' %}" class="admin-btn-outline-sm">
+                        Lihat Semua <i class="fas fa-arrow-right ms-1"></i>
+                    </a>
+                </div>
+            </div>
+            <div class="admin-card-body">
+                {% if latest_news %}
+                <div class="table-responsive">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th style="width:40px;">#</th>
+                            <th style="width:60px;">Gambar</th>
+                            <th>Judul Artikel</th>
+                            <th style="width:220px;">Slug</th>
+                            <th style="width:160px;">Tanggal Upload</th>
+                            <th style="width:140px;">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for news in latest_news %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                {% if news.images %}
+                                <img src="{{ news.images.url }}" class="admin-thumbnail" alt="{{ news.judul }}">
+                                {% else %}
+                                <div class="admin-thumbnail-placeholder">
+                                    <i class="fas fa-image"></i>
+                                </div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <div class="d-flex flex-column">
+                                    <a href="{% url 'custom_admin:news_detail' news.pk %}" class="text-decoration-none fw-bold text-dark admin-judul-cell">{{ news.judul }}</a>
+                                    <span class="badge bg-light text-dark small mt-1">{{ news.tanggal_upload|date:"d M Y" }}</span>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="admin-slug-badge">{{ news.slug }}</span>
+                            </td>
+                            <td>{{ news.tanggal_upload|date:"d M Y, H:i" }}</td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a href="{% url 'custom_admin:news_edit' news.pk %}" class="admin-btn-outline-sm">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'custom_admin:news_delete' news.pk %}" style="display:inline;" onsubmit="return confirm('Yakin ingin menghapus artikel ini?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="admin-btn-danger-sm">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                </div>
+                {% else %}
+                <div class="admin-empty-state">
+                    <div class="admin-empty-icon"><i class="fas fa-newspaper"></i></div>
+                    <h3>Belum Ada Artikel</h3>
+                    <p>Belum ada artikel yang tersedia. Tambahkan artikel pertama Anda.</p>
+                    <a href="{% url 'custom_admin:news_add' %}" class="admin-btn-primary">Tambah Artikel</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="col-lg-4">
+        <div class="admin-card">
+            <div class="admin-card-header">
+                <h2><i class="fas fa-bolt text-primary me-1"></i>Aksi Cepat</h2>
+            </div>
+            <div class="admin-card-body">
+                <div class="d-grid gap-2">
+                    <a href="{% url 'custom_admin:news_add' %}" class="admin-btn-primary w-100">
+                        <i class="fas fa-plus me-2"></i>Tambah Artikel Baru
+                    </a>
+                    <a href="{% url 'custom_admin:news_list' %}" class="admin-btn-outline w-100">
+                        <i class="fas fa-folder-open me-2"></i>Kelola Semua Artikel
+                    </a>
+                    <a href="{% url 'data_kampus:home' %}" class="admin-btn-outline w-100">
+                        <i class="fas fa-external-link-alt me-2"></i>Lihat Website Publik
+                    </a>
+                    <a href="/admin/" class="admin-btn-outline w-100">
+                        <i class="fas fa-cog me-2"></i>Django Admin Bawaan
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Info -->
+        <div class="admin-card mt-4">
+            <div class="admin-card-header">
+                <h2><i class="fas fa-info-circle text-info me-1"></i>Informasi Sistem</h2>
+            </div>
+            <div class="admin-card-body">
+                <div class="d-flex align-items-center mb-3">
+                    <span class="badge bg-success me-2"><i class="fas fa-check-circle"></i></span>
+                    <div>
+                        <div class="fw-bold text-dark">Sistem Berjalan Normal</div>
+                        <div class="text-muted small">Semua layanan operasional</div>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center">
+                    <span class="badge bg-info me-2"><i class="fas fa-database"></i></span>
+                    <div>
+                        <div class="fw-bold text-dark">Database: SQLite</div>
+                        <div class="text-muted small">Penyimpanan lokal</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'data_kampus/base.html' %}
+
+{% block title %}Beranda{% endblock %}
+
+{% block content %}
+{% if featured_news %}
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <div class="row g-4 align-items-center">
+            <div class="col-lg-7">
+                <div class="hero-content">
+                    <span class="hero-badge"><i class="fas fa-star me-1"></i>Berita Unggulan</span>
+                    <h1>{{ featured_news.first.judul }}</h1>
+                    <p class="lead">{{ featured_news.first.keterangan|truncatechars:250 }}</p>
+                    <div class="hero-actions">
+                        <a href="{% url 'data_kampus:news_detail' slug=featured_news.first.slug %}" class="btn-primary">
+                            Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'data_kampus:news_list' %}" class="btn-outline-white">
+                            Lihat Semua Berita <i class="fas fa-newspaper"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="hero-image">
+                    {% if featured_news.first.images %}
+                    <img src="{{ featured_news.first.images.url }}" alt="{{ featured_news.first.judul }}">
+                    {% else %}
+                    <div class="hero-image-placeholder">
+                        <i class="fas fa-image fa-4x"></i>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Featured News Section -->
+<section class="featured-section bg-gray-50">
+    <div class="container">
+        <div class="section-header">
+            <span class="badge"><i class="fas fa-fire me-1"></i>Trending</span>
+            <h2>Berita Terbaru</h2>
+            <p>Update terbaru dari berbagai kegiatan dan prestasi kampus kami.</p>
+        </div>
+
+        {% if latest_news %}
+        <div class="featured-grid">
+            {% for news in latest_news %}
+            <div class="featured-card">
+                <div class="featured-image">
+                    {% if news.images %}
+                    <img src="{{ news.images.url }}" alt="{{ news.judul }}">
+                    {% else %}
+                    <div class="hero-image-placeholder" style="height:100%;">
+                        <i class="fas fa-image fa-3x text-gray-400"></i>
+                    </div>
+                    {% endif %}
+                    <span class="featured-badge">Terbaru</span>
+                </div>
+                <div class="featured-content">
+                    <div class="featured-meta">
+                        <span class="featured-date"><i class="far fa-calendar me-1"></i>{{ news.tanggal_upload|date:"d M Y" }}</span>
+                        <span class="featured-reading"><i class="far fa-clock me-1"></i>{{ news.reading_time }} menit baca</span>
+                    </div>
+                    <h3 class="featured-title">{{ news.judul }}</h3>
+                    <p class="featured-excerpt">{{ news.keterangan|truncatechars:180 }}</p>
+                    <div class="featured-footer">
+                        <a href="{% url 'data_kampus:news_detail' slug=news.slug %}" class="btn-read-more">
+                            Baca Selengkapnya <i class="fas fa-arrow-right"></i>
+                        </a>
+                        <a href="{% url 'data_kampus:news_list' %}" class="btn-outline-primary">
+                            Semua Berita <i class="fas fa-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fas fa-newspaper"></i></div>
+            <h3>Belum Ada Berita</h3>
+            <p>Belum ada berita yang tersedia.</p>
+            {% if user.is_authenticated and user.is_staff %}
+            <a href="{% url 'custom_admin:news_add' %}" class="btn-primary">Tambah Berita</a>
+            {% endif %}
+        </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

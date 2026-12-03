@@ -1,0 +1,103 @@
+{% extends 'data_kampus/base.html' %}
+
+{% block title %}{{ news.judul }}{% endblock %}
+
+{% block content %}
+<section class="article-section">
+    <div class="container">
+        <div class="article-layout">
+            <!-- Main Article -->
+            <div class="article-main">
+                <article>
+                    {% if news.images %}
+                    <img src="{{ news.images.url }}" alt="{{ news.judul }}" class="article-image">
+                    {% else %}
+                    <div class="article-image-placeholder">
+                        <i class="fas fa-image fa-4x"></i>
+                    </div>
+                    {% endif %}
+
+                    <div class="article-content">
+                        <div class="article-meta">
+                            <span class="article-meta-item">
+                                <i class="far fa-calendar me-1 text-primary"></i>
+                                {{ news.tanggal_upload|date:"d M Y" }}
+                            </span>
+                            <span class="article-meta-item">
+                                <i class="far fa-clock me-1 text-primary"></i>
+                                {{ news.reading_time }} menit baca
+                            </span>
+                        </div>
+
+                        <h1 class="article-title">{{ news.judul }}</h1>
+
+                        <div class="article-body">
+                            {{ news.keterangan|linebreaksbr }}
+                        </div>
+
+                        <div class="share-bar">
+                            <a href="#" class="share-btn" title="Share ke Facebook" onclick="return shareSocial('facebook');">
+                                <i class="fab fa-facebook-f"></i>
+                            </a>
+                            <a href="#" class="share-btn" title="Share ke Twitter" onclick="return shareSocial('twitter');">
+                                <i class="fab fa-twitter"></i>
+                            </a>
+                            <a href="#" class="share-btn" title="Share ke WhatsApp" onclick="return shareSocial('whatsapp');">
+                                <i class="fab fa-whatsapp"></i>
+                            </a>
+                            <a href="#" class="share-btn" title="Copy Link" onclick="return copyLink();">
+                                <i class="fas fa-link"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+
+                <hr class="my-5 border-gray-200">
+
+                <!-- Back Button -->
+                <div class="d-flex justify-content-between align-items-center">
+                    <a href="{% url 'data_kampus:news_list' %}" class="admin-btn-outline">
+                        <i class="fas fa-arrow-left me-1"></i>Kembali ke Daftar Berita
+                    </a>
+                    {% if user.is_authenticated and user.is_staff %}
+                    <a href="{% url 'custom_admin:news_edit' news.pk %}" class="admin-btn-primary">
+                        <i class="fas fa-edit me-1"></i>Edit Berita
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <div class="article-sidebar">
+                {% if related_news %}
+                <div class="sidebar-card">
+                    <h3><i class="fas fa-blog text-primary me-1"></i>Berita Lainnya</h3>
+                    <div class="related-grid">
+                        {% for item in related_news %}
+                        <a href="{% url 'data_kampus:news_detail' slug=item.slug %}" class="related-card-link related-card">
+                            <div class="related-image">
+                                {% if item.images %}
+                                <img src="{{ item.images.url }}" alt="{{ item.judul }}">
+                                {% else %}
+                                <div class="hero-image-placeholder" style="height:100%;">
+                                    <i class="fas fa-image fa-2x text-gray-400"></i>
+                                </div>
+                                {% endif %}
+                            </div>
+                            <div class="related-content">
+                                <h4 class="related-title">{{ item.judul }}</h4>
+                                <div class="related-meta">
+                                    <span><i class="far fa-calendar me-1"></i>{{ item.tanggal_upload|date:"d M Y" }}</span>
+                                    <span><i class="far fa-clock me-1"></i>{{ item.reading_time }} menit</span>
+                                </div>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
